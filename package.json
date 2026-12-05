@@ -1,6 +1,6 @@
 {
   "name": "gkiets-space",
-  "version": "1.0.0",
+  "version": "1.5.0",
   "description": "gkiet's space — Chill Study Planner with Spotify Now Playing & Pomodoro",
   "main": "main.js",
   "author": "Gia Kiet",
@@ -10,8 +10,9 @@
     "build": "electron-builder --win nsis"
   },
   "devDependencies": {
-    "electron": "^33.2.0",
-    "electron-builder": "^25.1.8"
+    "electron": "^33.4.11",
+    "electron-builder": "^25.1.8",
+    "rcedit": "^5.0.2"
   },
   "build": {
     "appId": "com.giakiet.gkietsspace",
@@ -24,6 +25,7 @@
       "index.html",
       "main.js",
       "preload.js",
+      "js/**/*",
       "bg.jpg",
       "icon.png",
       "icon.ico"
@@ -50,5 +52,8 @@
       "uninstallerIcon": "icon.ico",
       "artifactName": "gkiet's space Setup.exe"
     }
+  },
+  "allowScripts": {
+    "electron@33.4.11": true
   }
 }

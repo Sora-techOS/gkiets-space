@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain } = require('electron');
+const { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain, Notification, shell, screen } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { exec } = require('child_process');
@@ -6,21 +6,35 @@ const { exec } = require('child_process');
 let mainWindow = null;
 let tray = null;
 let isQuitting = false;
+let isMiniMode = false;
+let normalBounds = null;
 let spotifyTimer = null;
 
 const stateFile = path.join(app.getPath('userData'), 'window-state.json');
 
 function loadWindowState() {
+  const def = { width: 1360, height: 840 };
   try {
     if (fs.existsSync(stateFile)) {
-      return JSON.parse(fs.readFileSync(stateFile, 'utf8'));
+      const parsed = JSON.parse(fs.readFileSync(stateFile, 'utf8'));
+      const width = Math.max(800, parsed.width || 1360);
+      const height = Math.max(560, parsed.height || 840);
+      if (typeof parsed.x === 'number' && typeof parsed.y === 'number') {
+        const displays = screen.getAllDisplays();
+        const visible = displays.some((d) => {
+          const wa = d.workArea;
+          return parsed.x >= wa.x - 100 && parsed.x < wa.x + wa.width - 50 && parsed.y >= wa.y - 40 && parsed.y < wa.y + wa.height - 50;
+        });
+        if (visible) return { width, height, x: parsed.x, y: parsed.y };
+      }
+      return { width, height };
     }
   } catch (e) {}
-  return { width: 1360, height: 840 };
+  return def;
 }
 
 function saveWindowState() {
-  if (!mainWindow || mainWindow.isDestroyed()) return;
+  if (!mainWindow || mainWindow.isDestroyed() || isMiniMode) return;
   try {
     const bounds = mainWindow.getBounds();
     fs.writeFileSync(stateFile, JSON.stringify(bounds));
@@ -49,6 +63,7 @@ function createWindow() {
     y: state.y,
     minWidth: 800,
     minHeight: 560,
+    show: true,
     autoHideMenuBar: true,
     backgroundColor: '#0a0c12',
     icon: path.join(__dirname, 'icon.ico'),
@@ -56,10 +71,17 @@ function createWindow() {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
+      backgroundThrottling: false,
     },
   });
 
   mainWindow.loadFile(path.join(__dirname, 'index.html'));
+  mainWindow.once('ready-to-show', () => {
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.show();
+      mainWindow.focus();
+    }
+  });
 
   mainWindow.on('resize', saveWindowState);
   mainWindow.on('move', saveWindowState);
@@ -244,9 +266,62 @@ ipcMain.on('media-key', (_event, action) => {
   if (code) sendWindowsMediaKey(code);
 });
 
-ipcMain.on('set-fullscreen', (_event, flag) => {
-  if (mainWindow && !mainWindow.isDestroyed()) {
-    mainWindow.setFullScreen(Boolean(flag));
+ipcMain.on('show-notification', (_event, payload) => {
+  if (!Notification.isSupported()) return;
+  const title = (payload && payload.title) || "gkiet's space";
+  const body = (payload && payload.body) || '';
+  const icon = getAppIcon();
+  const notif = new Notification({
+    title,
+    body,
+    icon: icon.isEmpty() ? undefined : icon,
+    silent: false,
+  });
+  notif.on('click', () => {
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      if (!mainWindow.isVisible()) mainWindow.show();
+      mainWindow.focus();
+    }
+    if (payload && payload.actionUrl && /^https?:\/\//i.test(payload.actionUrl)) {
+      shell.openExternal(payload.actionUrl);
+    }
+  });
+  notif.show();
+});
+
+ipcMain.on('open-external', (_event, url) => {
+  if (typeof url === 'string' && /^https?:\/\//i.test(url)) {
+    shell.openExternal(url);
+  }
+});
+
+ipcMain.on('set-mini-mode', (_event, flag) => {
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  const enable = Boolean(flag);
+  if (enable === isMiniMode) return;
+  isMiniMode = enable;
+
+  if (enable) {
+    normalBounds = mainWindow.getBounds();
+    if (mainWindow.isMaximized()) mainWindow.unmaximize();
+    mainWindow.setMinimumSize(360, 70);
+    mainWindow.setSize(380, 75);
+    mainWindow.setAlwaysOnTop(true, 'floating');
+    const wa = screen.getPrimaryDisplay().workArea;
+    mainWindow.setPosition(wa.x + wa.width - 396, wa.y + wa.height - 92);
+    mainWindow.show();
+  } else {
+    mainWindow.setAlwaysOnTop(false);
+    mainWindow.setMinimumSize(800, 560);
+    const b = normalBounds || loadWindowState();
+    mainWindow.setBounds({
+      width: Math.max(800, b.width || 1360),
+      height: Math.max(560, b.height || 840),
+      x: typeof b.x === 'number' ? b.x : undefined,
+      y: typeof b.y === 'number' ? b.y : undefined,
+    });
+    mainWindow.show();
+    mainWindow.focus();
   }
 });
 
@@ -256,12 +331,13 @@ if (!gotLock) {
 } else {
   app.on('second-instance', () => {
     if (mainWindow) {
+      if (mainWindow.isMinimized()) mainWindow.restore();
       if (!mainWindow.isVisible()) mainWindow.show();
       mainWindow.focus();
     }
   });
 
-  app.setAppUserModelId("gkiet's space");
+  app.setAppUserModelId('com.gkiets.space');
   app.whenReady().then(() => {
     if (app.isPackaged) {
       app.setLoginItemSettings({ openAtLogin: true });

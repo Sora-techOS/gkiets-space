@@ -7,7 +7,13 @@ contextBridge.exposeInMainWorld('electronAPI', {
   sendMediaKey: (action) => {
     ipcRenderer.send('media-key', action);
   },
-  setFullscreen: (flag) => {
-    ipcRenderer.send('set-fullscreen', flag);
+  showNotification: (payload) => {
+    ipcRenderer.send('show-notification', payload);
+  },
+  openExternal: (url) => {
+    ipcRenderer.send('open-external', url);
+  },
+  setMiniMode: (flag) => {
+    ipcRenderer.send('set-mini-mode', Boolean(flag));
   }
 });

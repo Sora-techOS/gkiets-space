@@ -409,38 +409,116 @@ html, body {
   flex-shrink: 0;
 }
 .task-item:hover .task-delete { opacity: 1; }
+.task-meta { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin-top: 2px; }
+.task-due-badge {
+  font-size: 0.58rem; padding: 1px 5px; border-radius: 6px;
+  background: rgba(245,158,11,0.14); color: var(--accent-warn); font-weight: 600;
+}
+.task-due-badge.overdue { background: rgba(248,113,113,0.18); color: var(--accent-danger); }
+.task-due-badge.today { background: rgba(52,211,153,0.16); color: var(--accent3); }
+.task-due-input {
+  width: 100%; background: var(--bg-glass); border: 1px solid var(--border); border-radius: 7px;
+  color: var(--text-soft); font-family: inherit; font-size: 0.68rem; padding: 4px 8px;
+  margin-bottom: 8px; outline: none;
+}
+.task-due-input:focus { border-color: var(--accent); }
 
-/* Pomodoro */
-#pomodoro-panel { padding: 14px; border-top: 1px solid var(--border); flex-shrink: 0; }
-.pomo-display { text-align: center; margin: 8px 0; }
-#pomo-timer {
-  font-size: 2rem; font-weight: 700; color: var(--accent);
-  font-family: var(--mono); letter-spacing: 3px;
-}
-#pomo-label { font-size: 0.68rem; color: var(--text-muted); margin-top: 2px; }
-.pomo-progress { background: var(--border); border-radius: 4px; height: 3px; margin: 6px 0; overflow: hidden; }
-.pomo-progress-bar {
-  height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2));
-  border-radius: 4px; transition: width 1s linear;
-}
-.pomo-controls { display: flex; gap: 5px; justify-content: center; flex-wrap: wrap; }
-.pomo-btn {
-  background: var(--bg-glass); border: 1px solid var(--border); color: var(--text-soft);
-  border-radius: 8px; padding: 4px 9px; cursor: pointer; font-size: 0.68rem;
-  font-family: inherit; transition: all 0.2s;
-}
-.pomo-btn:hover { background: rgba(192,132,252,0.12); color: var(--accent); border-color: var(--accent); }
-.pomo-btn.primary { background: var(--accent); color: white; border-color: var(--accent); }
-.pomo-btn.primary:hover { opacity: 0.85; }
-.pomo-sessions { font-size: 0.65rem; color: var(--text-muted); text-align: center; margin-top: 5px; letter-spacing: 2px; }
-
-/* Focus Stats */
+/* Stats */
 #focus-stats { padding: 10px 14px; border-top: 1px solid var(--border); flex-shrink: 0; }
 .stat-row { display: flex; justify-content: space-between; align-items: center; padding: 3px 0; }
 .stat-label { font-size: 0.68rem; color: var(--text-muted); }
 .stat-val { font-size: 0.72rem; font-weight: 600; color: var(--text-main); }
 .stat-val.warn { color: var(--accent-warn); }
 .stat-val.danger { color: var(--accent-danger); }
+
+/* Subject Locker & Suggest Modal */
+#subject-locker-panel { padding: 14px; }
+.subject-card {
+  padding: 9px 10px; border-radius: 10px; background: var(--bg-glass);
+  border: 1px solid var(--border); margin-bottom: 7px; transition: border-color 0.2s;
+}
+.subject-card:hover { border-color: var(--border-hover); }
+.subj-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.subj-name { font-size: 0.76rem; font-weight: 600; color: var(--text-main); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.subj-del-btn, .subj-edit-btn { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 0.7rem; opacity: 0.7; }
+.subj-del-btn:hover { color: var(--accent-danger); opacity: 1; }
+.subj-edit-btn:hover { color: var(--accent); opacity: 1; }
+.subj-sub { font-size: 0.63rem; color: var(--text-soft); margin-top: 3px; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.subj-note-preview { font-size: 0.65rem; color: var(--text-soft); margin-top: 4px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.subj-warn-pill { font-size: 0.58rem; padding: 1px 5px; border-radius: 6px; background: rgba(248,113,113,0.16); color: var(--accent-danger); font-weight: 600; }
+.subj-meta-pill { font-size: 0.58rem; padding: 1px 5px; border-radius: 6px; background: var(--bg-glass); color: var(--text-muted); }
+.subj-links { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 6px; }
+.subj-start-btn {
+  background: rgba(52,211,153,0.16); border: 1px solid rgba(52,211,153,0.4);
+  color: var(--accent3); border-radius: 6px; padding: 3px 8px; cursor: pointer;
+  font-size: 0.65rem; font-family: inherit; font-weight: 700; transition: all 0.15s;
+}
+.subj-start-btn:hover { background: var(--accent3); color: #0a0c12; }
+.subj-link-btn {
+  background: rgba(192,132,252,0.12); border: 1px solid rgba(192,132,252,0.28);
+  color: var(--accent); border-radius: 6px; padding: 3px 8px; cursor: pointer;
+  font-size: 0.65rem; font-family: inherit; font-weight: 600; transition: all 0.15s;
+}
+.subj-link-btn:hover { background: var(--accent); color: #fff; }
+.subj-link-edit-row { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; }
+.backup-btns { display: flex; gap: 6px; margin-top: 8px; }
+.backup-btns .cal-action-btn { flex: 1; justify-content: center; font-size: 0.68rem; padding: 5px 6px; }
+
+/* ==================== MINI-MODE WIDGET (380x75px) ==================== */
+#mini-widget { display: none; }
+body.mini-mode #app,
+body.mini-mode #rain-overlay,
+body.mini-mode #toast-container { display: none !important; }
+body.mini-mode #mini-widget {
+  display: flex; align-items: center; gap: 8px;
+  width: 100vw; height: 100vh; padding: 8px 12px;
+  background: rgba(15, 17, 25, 0.92);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(192,132,252,0.3);
+}
+.mini-w-info { flex: 1; min-width: 0; }
+#mini-subj-name {
+  font-size: 0.8rem; font-weight: 700; color: var(--text-main);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#mini-subj-note {
+  font-size: 0.64rem; color: var(--text-soft);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px;
+}
+.mini-w-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+#mini-task-btn {
+  max-width: 115px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  background: rgba(52,211,153,0.14); border: 1px solid rgba(52,211,153,0.35);
+  color: var(--accent3); border-radius: 7px; padding: 5px 8px; cursor: pointer;
+  font-size: 0.66rem; font-family: inherit; font-weight: 600; transition: all 0.15s;
+}
+#mini-task-btn:hover:not(:disabled) { background: var(--accent3); color: #0a0c12; }
+#mini-task-btn:disabled { opacity: 0.55; cursor: default; }
+.mini-icon-btn {
+  background: var(--bg-glass); border: 1px solid var(--border); color: var(--text-main);
+  border-radius: 7px; width: 28px; height: 28px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; font-size: 0.78rem; transition: all 0.15s;
+}
+.mini-icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+.suggest-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 9px 11px; border-radius: 10px; background: var(--bg-glass);
+  border: 1px solid var(--border); margin-bottom: 7px;
+}
+.suggest-title { font-size: 0.78rem; font-weight: 600; color: var(--text-main); }
+.suggest-time { font-size: 0.68rem; color: var(--text-soft); margin-top: 2px; }
+.cal-action-btn {
+  background: var(--bg-glass); border: 1px solid var(--border); color: var(--text-soft);
+  border-radius: 9px; padding: 6px 10px; cursor: pointer; font-size: 0.74rem;
+  font-family: inherit; transition: all 0.2s; display: flex; align-items: center; gap: 4px; flex-shrink: 0;
+}
+.cal-action-btn:hover { color: var(--accent); border-color: var(--accent); }
+.cat-pills { display: flex; gap: 5px; flex-wrap: wrap; }
+.cat-pill {
+  padding: 4px 9px; border-radius: 20px; border: 1px solid var(--border);
+  background: var(--bg-glass); cursor: pointer; font-size: 0.7rem; color: var(--text-soft); transition: all 0.2s;
+}
+.cat-pill.selected { background: rgba(192,132,252,0.16); border-color: var(--accent); color: var(--accent); font-weight: 600; }
 
 /* ==================== MAIN CALENDAR ==================== */
 #main-area {
@@ -709,49 +787,21 @@ html, body {
 }
 .btn-save:hover { opacity: 0.85; }
 
-/* ==================== FOCUS MODE OVERLAY ==================== */
-#app.focus-hidden { display: none; }
-#focus-overlay {
-  position: fixed; inset: 0; z-index: 50;
-  display: none; align-items: center; justify-content: center;
-  background: linear-gradient(rgba(10, 12, 18, 0.2), rgba(10, 12, 18, 0.42));
+/* ==================== SUGGEST & SUBJECT MODALS ==================== */
+#suggest-modal-overlay, #subject-modal-overlay {
+  position: fixed; inset: 0; z-index: 105;
+  background: rgba(0,0,0,0.65); backdrop-filter: blur(5px);
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none; transition: opacity 0.2s; padding: 16px;
 }
-#focus-overlay.active { display: flex; }
-#focus-card {
-  background: transparent; border: none; border-radius: 24px;
-  padding: 24px; text-align: center; max-width: 680px; width: 92%;
-  box-shadow: none;
+#suggest-modal-overlay.open, #subject-modal-overlay.open { opacity: 1; pointer-events: all; }
+#suggest-modal-overlay.open .modal-box, #subject-modal-overlay.open .modal-box { transform: translateY(0); }
+.toast-action-btn {
+  margin-top: 5px; background: rgba(192,132,252,0.18); border: 1px solid var(--accent);
+  color: var(--accent); border-radius: 6px; padding: 2px 8px; cursor: pointer;
+  font-size: 0.65rem; font-family: inherit; font-weight: 600;
 }
-#focus-pomo-time {
-  font-size: 7.5rem; font-weight: 700; color: #ffffff;
-  letter-spacing: 6px; font-family: var(--mono);
-  line-height: 1.05;
-  text-shadow: 0 4px 28px rgba(0,0,0,0.8), 0 1px 6px rgba(0,0,0,0.6);
-}
-#focus-pomo-label {
-  font-size: 1.15rem; font-weight: 600; color: #f1f5f9;
-  margin-top: 10px; margin-bottom: 28px;
-  text-shadow: 0 2px 12px rgba(0,0,0,0.85);
-}
-.focus-controls { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-.focus-btn {
-  background: rgba(15, 17, 25, 0.72); border: 1px solid rgba(255,255,255,0.22);
-  color: #f8fafc; backdrop-filter: blur(10px);
-  border-radius: 10px; padding: 9px 18px; cursor: pointer; font-family: inherit;
-  font-size: 0.85rem; font-weight: 600; transition: all 0.2s;
-}
-.focus-btn:hover { border-color: var(--accent); color: #ffffff; background: rgba(15, 17, 25, 0.88); }
-.focus-btn.primary { background: var(--accent); color: white; border-color: var(--accent); }
-.focus-btn.primary:hover { opacity: 0.9; }
-
-.pomo-expand-btn {
-  margin-left: auto; background: none; border: 1px solid var(--border);
-  color: var(--text-soft); border-radius: 6px; padding: 1px 6px;
-  cursor: pointer; font-size: 0.7rem; transition: all 0.2s;
-}
-.pomo-expand-btn:hover { color: var(--accent); border-color: var(--accent); }
-#pomo-timer { cursor: pointer; transition: opacity 0.2s; }
-#pomo-timer:hover { opacity: 0.85; }
+.toast-action-btn:hover { background: var(--accent); color: #fff; }
 
 /* ==================== TOAST ==================== */
 #toast-container {
@@ -844,15 +894,61 @@ html, body {
 <!-- Toast container -->
 <div id="toast-container"></div>
 
-<!-- Focus Mode Overlay -->
-<div id="focus-overlay">
-  <div id="focus-card">
-    <div id="focus-pomo-time">25:00</div>
-    <div id="focus-pomo-label">Tập trung • Phiên 1/4</div>
-    <div class="focus-controls">
-      <button class="focus-btn primary" id="focus-pause-btn" onclick="focusPauseResume()">▶ Bắt đầu</button>
-      <button class="focus-btn" onclick="resetPomodoro()">↺ Reset</button>
-      <button class="focus-btn" onclick="exitFocusMode()">✕ Thoát</button>
+<!-- Mini-Mode Widget (380x75px floating bar) -->
+<div id="mini-widget">
+  <div class="mini-w-info">
+    <div id="mini-subj-name">gkiet's space</div>
+    <div id="mini-subj-note">Đang tập trung</div>
+  </div>
+  <div class="mini-w-actions">
+    <button id="mini-task-btn" onclick="MiniMode.completeCurrentTask()">✓ Task</button>
+    <button class="mini-icon-btn" onclick="MiniMode.togglePlayPause()" title="Phát / Tạm dừng nhạc">⏯</button>
+    <button class="mini-icon-btn" onclick="MiniMode.exit()" title="Mở rộng giao diện đầy đủ">⤢</button>
+  </div>
+</div>
+
+<!-- Subject Edit Modal -->
+<div id="subject-modal-overlay" onclick="if(event.target===this)SubjectsModule.closeEditModal()">
+  <div class="modal-box">
+    <div class="modal-title">
+      <span>📚 Chỉnh sửa Môn học</span>
+      <button class="modal-close" onclick="SubjectsModule.closeEditModal()">✕</button>
+    </div>
+    <div class="form-row">
+      <label class="form-label">Tên môn học *</label>
+      <input class="form-input" id="subj-edit-name" placeholder="Tên môn học..." />
+    </div>
+    <div class="form-row">
+      <label class="form-label">Phòng học mặc định</label>
+      <input class="form-input" id="subj-edit-loc" placeholder="VD: B3.08" />
+    </div>
+    <div class="form-row">
+      <label class="form-label">Ghi chú nhanh / Quy định giảng viên</label>
+      <textarea class="form-textarea" id="subj-edit-note" placeholder="VD: Điểm danh đầu giờ, nộp lab trước T6..."></textarea>
+    </div>
+    <div class="form-row">
+      <label class="form-label">Link tài liệu (NotebookLM, Courses UIT...)</label>
+      <div id="subj-edit-links"></div>
+      <button type="button" class="cal-action-btn" style="margin-top:4px;font-size:0.7rem" onclick="SubjectsModule.appendLinkRow()">+ Thêm link</button>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="SubjectsModule.closeEditModal()">Hủy</button>
+      <button class="btn-save" onclick="SubjectsModule.saveEditModal()">💾 Lưu môn học</button>
+    </div>
+  </div>
+</div>
+
+<!-- Suggest Study Slots Modal -->
+<div id="suggest-modal-overlay" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal-box">
+    <div class="modal-title">
+      <span>✨ Gợi ý khung giờ tự học</span>
+      <button class="modal-close" onclick="document.getElementById('suggest-modal-overlay').classList.remove('open')">✕</button>
+    </div>
+    <div id="suggest-list"></div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="document.getElementById('suggest-modal-overlay').classList.remove('open')">Đóng</button>
+      <button class="btn-save" onclick="IcsParser.addAllSuggestedSlots()">+ Thêm tất cả</button>
     </div>
   </div>
 </div>
@@ -914,18 +1010,20 @@ html, body {
       </div>
     </div>
     <div class="form-row">
-      <label class="form-label">Ghi chú / Vị trí</label>
-      <textarea class="form-textarea" id="ev-note" placeholder="Ghi chú, địa điểm..."></textarea>
+      <label class="form-label">Phân loại</label>
+      <div class="cat-pills">
+        <div class="cat-pill selected" data-cat="school">🏫 Trường</div>
+        <div class="cat-pill" data-cat="self">📚 Tự học</div>
+        <div class="cat-pill" data-cat="deadline">⏳ Deadline</div>
+        <div class="cat-pill" data-cat="exam">📝 Thi cử</div>
+      </div>
     </div>
-    <div class="check-row">
-      <input type="checkbox" id="ev-pomodoro">
-      <label for="ev-pomodoro">🍅 Tự bật Pomodoro khi đến giờ</label>
-    </div>
-    <div class="check-row">
-      <input type="checkbox" id="ev-focus">
-      <label for="ev-focus">🔕 Bật chế độ tập trung (chặn thông báo)</label>
+    <div class="form-row">
+      <label class="form-label">Ghi chú / Phòng học</label>
+      <textarea class="form-textarea" id="ev-note" placeholder="Ghi chú, phòng học..."></textarea>
     </div>
     <div class="modal-footer">
+      <button class="btn-cancel" id="modal-start-study-btn" style="color:var(--accent3);border-color:rgba(52,211,153,0.4);margin-right:auto;display:none" onclick="startStudyFromModal()">▶ Bắt đầu học</button>
       <button class="btn-cancel" id="modal-delete-btn" style="color:var(--accent-danger);border-color:rgba(248,113,113,0.4);display:none" onclick="deleteCurrentEvent()">🗑 Xóa</button>
       <button class="btn-cancel" onclick="closeModal()">Hủy</button>
       <button class="btn-save" onclick="saveEvent()">💾 Lưu</button>
@@ -998,33 +1096,20 @@ html, body {
         <input class="task-input" id="task-input" placeholder="Thêm việc cần làm..." onkeydown="if(event.key==='Enter')addTask()">
         <button class="btn-add-task" onclick="addTask()">+</button>
       </div>
+      <input type="date" class="task-due-input" id="task-due-input" title="Hạn chót (tuỳ chọn)">
       <div id="task-list"></div>
     </div>
 
-    <!-- Pomodoro -->
-    <div id="pomodoro-panel">
-      <div class="panel-title">🍅 Pomodoro <button class="pomo-expand-btn" onclick="enterFocusMode()" title="Phóng to toàn màn hình">⛶</button></div>
-      <div class="pomo-display">
-        <div id="pomo-timer" onclick="enterFocusMode()" title="Click để bật chế độ tập trung toàn màn hình">25:00</div>
-        <div id="pomo-label">Sẵn sàng tập trung</div>
-      </div>
-      <div class="pomo-progress">
-        <div class="pomo-progress-bar" id="pomo-bar" style="width:100%"></div>
-      </div>
-      <div class="pomo-controls">
-        <button class="pomo-btn primary" id="pomo-start-btn" onclick="startPomodoro()">▶ Bắt đầu</button>
-        <button class="pomo-btn" onclick="resetPomodoro()">↺ Reset</button>
-        <button class="pomo-btn" onclick="skipPomodoro()">⏭ Skip</button>
-      </div>
-      <div class="pomo-sessions" id="pomo-sessions">⬜⬜⬜⬜</div>
-    </div>
-
-    <!-- Today stats -->
+    <!-- Today stats & Backup -->
     <div id="focus-stats">
       <div class="panel-title">⏱ Hôm nay</div>
-      <div class="stat-row"><span class="stat-label">Đã tập trung</span><span class="stat-val" id="stat-focused">0h 0m</span></div>
-      <div class="stat-row"><span class="stat-label">Pomodoro hoàn thành</span><span class="stat-val" id="stat-pomos">0</span></div>
+      <div class="stat-row"><span class="stat-label">Số lịch học / việc</span><span class="stat-val" id="stat-events-count">0</span></div>
       <div class="stat-row"><span class="stat-label">Tải lịch học</span><span class="stat-val" id="stat-load">🟢 Nhẹ</span></div>
+      <input type="file" id="json-import-input" accept=".json" style="display:none" onchange="StorageBackup.importJson(this.files[0]);this.value=''">
+      <div class="backup-btns">
+        <button class="cal-action-btn" onclick="StorageBackup.exportJson()" title="Xuất dữ liệu (.json)">📤 Xuất .json</button>
+        <button class="cal-action-btn" onclick="document.getElementById('json-import-input').click()" title="Nhập dữ liệu (.json)">📥 Nhập .json</button>
+      </div>
     </div>
   </div>
 
@@ -1040,6 +1125,9 @@ html, body {
         <button class="view-tab" data-view="day" onclick="setView('day')">Ngày</button>
         <button class="view-tab" data-view="month" onclick="setView('month')">Tháng</button>
       </div>
+      <input type="file" id="ics-file-input" accept=".ics" style="display:none" onchange="IcsParser.handleFileSelect(this.files[0]);this.value=''">
+      <button class="cal-action-btn" onclick="document.getElementById('ics-file-input').click()" title="Nhập thời khóa biểu UIT (.ics)">📅 <span>Nhập lịch (.ics)</span></button>
+      <button class="cal-action-btn" onclick="IcsParser.suggestStudySlots()" title="Gợi ý khung giờ tự học">✨ <span>Gợi ý tự học</span></button>
       <button class="btn-new-event" onclick="openModal()">+ <span>Sự kiện</span></button>
       <!-- Mobile right sidebar toggle -->
       <button class="cal-nav-btn" id="mobile-right-btn" style="display:none" onclick="toggleMobileRight()">📊</button>
@@ -1066,15 +1154,22 @@ html, body {
         <div class="insight-labels" id="insight-labels"></div>
       </div>
     </div>
-    <div id="focus-session-panel">
-      <div class="panel-title">🎯 Khung tập trung</div>
-      <div id="focus-session-list"></div>
-      <button class="pomo-btn" style="width:100%;margin-top:8px;text-align:center" onclick="startFocusBlock()">+ Thêm khung tập trung</button>
+    <div id="subject-locker-panel">
+      <div class="panel-title">📚 Tủ Môn Học <span class="badge" id="subject-badge">0</span></div>
+      <div class="task-input-row">
+        <input class="task-input" id="subject-quick-input" placeholder="Thêm môn học..." onkeydown="if(event.key==='Enter')SubjectsModule.addManualSubject()">
+        <button class="btn-add-task" onclick="SubjectsModule.addManualSubject()">+</button>
+      </div>
+      <div id="subject-locker-list"></div>
     </div>
   </div>
 
 </div><!-- /#app -->
 
+<script src="./js/storage.js"></script>
+<script src="./js/subjects.js"></script>
+<script src="./js/ics-parser.js"></script>
+<script src="./js/minimode.js"></script>
 <script>
 'use strict';
 /* =====================================================
@@ -1420,76 +1515,7 @@ function setScene(s) {
 }
 
 /* =====================================================
-   STATE
-   ===================================================== */
-const State = {
-  now: new Date(),
-  viewDate: new Date(),
-  view: 'week',
-  events: [],
-  tasks: [],
-  editingEventId: null,
-  selectedColor: 'ev-purple',
-  selectedRecur: 'none',
-  selectedDiff: 0,
-  pomodoro: {
-    running: false, paused: false,
-    phase: 'focus',
-    seconds: 25*60, totalSeconds: 25*60,
-    session: 0, completedToday: 0, focusMinutesToday: 0,
-    interval: null,
-  },
-  miniCalDate: new Date(),
-  focusSessions: [],
-  focusModeActive: false,
-};
-
-/* =====================================================
-   STORAGE
-   ===================================================== */
-function saveToStorage() {
-  try {
-    localStorage.setItem('ls_events',  JSON.stringify(State.events));
-    localStorage.setItem('ls_tasks',   JSON.stringify(State.tasks));
-    localStorage.setItem('ls_focus',   JSON.stringify(State.focusSessions));
-  } catch(e) {}
-}
-
-function loadFromStorage() {
-  try {
-    State.events        = JSON.parse(localStorage.getItem('ls_events')  || '[]');
-    State.tasks         = JSON.parse(localStorage.getItem('ls_tasks')   || '[]');
-    State.focusSessions = JSON.parse(localStorage.getItem('ls_focus')   || '[]');
-  } catch(e) {
-    State.events=[]; State.tasks=[]; State.focusSessions=[];
-  }
-}
-
-function uid() { return Date.now().toString(36)+Math.random().toString(36).slice(2); }
-function fmtDate(d) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
-
-function getEventsForDate(dateStr) {
-  return State.events.filter(e => {
-    if (e.date === dateStr) return true;
-    if (e.recur === 'daily') return true;
-    if (e.recur === 'weekly') {
-      const eD = new Date(e.date+'T00:00:00'), tD = new Date(dateStr+'T00:00:00');
-      return eD.getDay()===tD.getDay() && tD>=eD;
-    }
-    if (e.recur === 'monthly') {
-      const eD=new Date(e.date+'T00:00:00'),tD=new Date(dateStr+'T00:00:00');
-      return eD.getDate()===tD.getDate()&&tD>=eD;
-    }
-    if (e.recur === 'yearly') {
-      const eD=new Date(e.date+'T00:00:00'),tD=new Date(dateStr+'T00:00:00');
-      return eD.getDate()===tD.getDate()&&eD.getMonth()===tD.getMonth()&&tD>=eD;
-    }
-    return false;
-  });
-}
-
-/* =====================================================
-   CLOCK
+   CLOCK & SMART NOTIFICATIONS (10s Date.now() polling)
    ===================================================== */
 const DOW_VI   = ['Chủ Nhật','Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7'];
 const MONTH_VI = ['Tháng 1','Tháng 2','Tháng 3','Tháng 4','Tháng 5','Tháng 6','Tháng 7','Tháng 8','Tháng 9','Tháng 10','Tháng 11','Tháng 12'];
@@ -1497,39 +1523,82 @@ const DOW_SHORT = ['CN','T2','T3','T4','T5','T6','T7'];
 
 let triggeredEvents = new Set();
 
+function playBellSound() {
+  try {
+    const ctx = getAudioCtx();
+    if (ctx.state === 'suspended') ctx.resume();
+    const now = ctx.currentTime;
+    [523.25, 659.25].forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+      gain.gain.setValueAtTime(0.001, now + idx * 0.14);
+      gain.gain.linearRampToValueAtTime(0.12, now + idx * 0.14 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.14 + 0.65);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + idx * 0.14);
+      osc.stop(now + idx * 0.14 + 0.7);
+    });
+  } catch (e) {}
+}
+
 function updateClock() {
   const now = new Date();
   State.now = now;
-  const h=String(now.getHours()).padStart(2,'0');
-  const m=String(now.getMinutes()).padStart(2,'0');
-  const s=String(now.getSeconds()).padStart(2,'0');
-  document.getElementById('clock-display').textContent=`${h}:${m}:${s}`;
-  document.getElementById('date-display').textContent=`${DOW_VI[now.getDay()]}, ${now.getDate()}/${now.getMonth()+1}/${now.getFullYear()}`;
-  if (now.getSeconds()===0) { renderCalendar(); }
-  checkTriggers(now);
+  const h = String(now.getHours()).padStart(2, '0');
+  const m = String(now.getMinutes()).padStart(2, '0');
+  const s = String(now.getSeconds()).padStart(2, '0');
+  document.getElementById('clock-display').textContent = `${h}:${m}:${s}`;
+  document.getElementById('date-display').textContent = `${DOW_VI[now.getDay()]}, ${now.getDate()}/${now.getMonth() + 1}/${now.getFullYear()}`;
+  if (now.getSeconds() === 0) {
+    renderCalendar();
+  }
 }
 
-function checkTriggers(now) {
+function checkTriggers() {
+  const nowMs = Date.now();
+  const now = new Date(nowMs);
   const dateStr = fmtDate(now);
-  const timeStr = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
-  if (now.getSeconds()!==0) return;
-  getEventsForDate(dateStr).forEach(ev => {
-    const key5 = ev.id+dateStr+'_r5';
-    const keyOn = ev.id+dateStr+'_on';
-    // 5-min reminder
-    const [eh,em] = ev.start.split(':').map(Number);
-    const evMins = eh*60+em;
-    const nowMins = now.getHours()*60+now.getMinutes();
-    if (nowMins===evMins-5 && !triggeredEvents.has(key5)) {
-      triggeredEvents.add(key5);
-      showToast('⏰','Nhắc nhở',`"${ev.title}" bắt đầu sau 5 phút!`,'warn');
-    }
-    // On-time
-    if (ev.start===timeStr && !triggeredEvents.has(keyOn)) {
-      triggeredEvents.add(keyOn);
-      showToast('🔔',ev.title,`Đến giờ! ${ev.start}–${ev.end}`,'pomo');
-      if ((ev.pomodoro||ev.focus) && confirm(`⏰ "${ev.title}" bắt đầu!\n\nBật chế độ tập trung Pomodoro?`)) {
-        enterFocusMode(ev.title);
+
+  getEventsForDate(dateStr).forEach((ev) => {
+    const [eh, em] = ev.start.split(':').map(Number);
+    const startDt = new Date(now.getFullYear(), now.getMonth(), now.getDate(), eh, em, 0, 0);
+    const diffMs = startDt.getTime() - nowMs;
+
+    const isSchool = ev.category === 'school' || ev.source === 'ics';
+
+    if (isSchool) {
+      // School schedule: remind 30 minutes before start
+      const key30 = `${ev.id}_${dateStr}_r30`;
+      if (diffMs > 0 && diffMs <= 30 * 60000 && !triggeredEvents.has(key30)) {
+        triggeredEvents.add(key30);
+        const minsLeft = Math.max(1, Math.round(diffMs / 60000));
+        const loc = ev.location ? ` • Phòng ${ev.location}` : '';
+        const noteLine = ev.note ? ` — ${ev.note.split('\n')[0]}` : '';
+        const body = `Sắp đến giờ học (${minsLeft} phút nữa • ${ev.start})${loc}${noteLine}`;
+        playBellSound();
+        showToast('🏫', ev.title, body, 'warn', {
+          notify: true,
+          actionUrl: 'https://courses.uit.edu.vn',
+          actionLabel: 'Mở Courses UIT',
+        });
+      }
+    } else {
+      // Self-study / Deadline / Exam: remind right at start time
+      const keyOn = `${ev.id}_${dateStr}_on`;
+      if (diffMs <= 0 && diffMs >= -60000 && !triggeredEvents.has(keyOn)) {
+        triggeredEvents.add(keyOn);
+        const studyUrl = 'https://notebooklm.google.com';
+        const body = `Đến giờ: ${ev.title} (${ev.start}–${ev.end})`;
+        playBellSound();
+        showToast('📚', 'Bắt đầu học / Deadline', body, 'success', {
+          notify: true,
+          actionUrl: studyUrl,
+          actionLabel: '▶ Bắt đầu học',
+          onAction: () => SubjectsModule.startStudyByEvent(ev),
+        });
       }
     }
   });
@@ -1707,8 +1776,9 @@ function mkChip(ev, dateStr) {
   const topPx=(sh*60+sm)/60*HOUR_H;
   const hPx=Math.max(((eh*60+em)-(sh*60+sm))/60*HOUR_H-2,18);
   chip.style.top=topPx+'px'; chip.style.height=hPx+'px';
-  const icons=(ev.pomodoro?'🍅':'')+(ev.focus?'🔕':'')+(ev.recur!=='none'?'🔁':'');
-  chip.innerHTML=`<div class="ec-title">${ev.title}${icons?` ${icons}`:''}</div><div class="ec-time">${ev.start}–${ev.end}</div>`;
+  const icons=(ev.recur&&ev.recur!=='none'?'🔁':'');
+  const locText=ev.location?` • ${escHtml(ev.location)}`:'';
+  chip.innerHTML=`<div class="ec-title">${escHtml(ev.title)}${icons?` ${icons}`:''}</div><div class="ec-time">${ev.start}–${ev.end}${locText}</div>`;
   chip.title=ev.note||ev.title;
   chip.addEventListener('click',e=>{ e.stopPropagation(); openModal(ev.id); });
   return chip;
@@ -1755,6 +1825,7 @@ function openModal(eventId=null, dateStr=null, timeStr=null) {
   State.editingEventId=eventId;
   document.getElementById('modal-title-text').textContent=eventId?'✏️ Chỉnh sửa sự kiện':'✨ Thêm sự kiện';
   document.getElementById('modal-delete-btn').style.display=eventId?'':'none';
+  document.getElementById('modal-start-study-btn').style.display=eventId?'':'none';
   if(eventId){
     const ev=State.events.find(e=>e.id===eventId); if(!ev)return;
     document.getElementById('ev-title').value=ev.title;
@@ -1762,12 +1833,9 @@ function openModal(eventId=null, dateStr=null, timeStr=null) {
     document.getElementById('ev-end').value=ev.end;
     document.getElementById('ev-date').value=ev.date;
     document.getElementById('ev-note').value=ev.note||'';
-    document.getElementById('ev-pomodoro').checked=ev.pomodoro||false;
-    document.getElementById('ev-focus').checked=ev.focus||false;
-    setMColor(ev.color); setMRecur(ev.recur); setMDiff(ev.diff);
+    setMColor(ev.color); setMRecur(ev.recur||'none'); setMDiff(ev.diff||0); setMCat(ev.category||'school');
   } else {
     document.getElementById('ev-title').value='';
-    // Fix end time calculation: parse hours properly
     let endStr='09:00';
     if(timeStr){
       const [hh,mm]=timeStr.split(':').map(Number);
@@ -1778,9 +1846,7 @@ function openModal(eventId=null, dateStr=null, timeStr=null) {
     document.getElementById('ev-end').value=endStr;
     document.getElementById('ev-date').value=dateStr||fmtDate(State.now);
     document.getElementById('ev-note').value='';
-    document.getElementById('ev-pomodoro').checked=false;
-    document.getElementById('ev-focus').checked=false;
-    setMColor('ev-purple'); setMRecur('none'); setMDiff(0);
+    setMColor('ev-purple'); setMRecur('none'); setMDiff(0); setMCat('school');
   }
   document.getElementById('ev-title').style.borderColor='';
   document.getElementById('modal-overlay').classList.add('open');
@@ -1792,16 +1858,27 @@ function closeModal(){ document.getElementById('modal-overlay').classList.remove
 function setMColor(c){ State.selectedColor=c; document.querySelectorAll('.color-swatch').forEach(s=>s.classList.toggle('selected',s.dataset.color===c)); }
 function setMRecur(r){ State.selectedRecur=r; document.querySelectorAll('.recur-pill').forEach(p=>p.classList.toggle('selected',p.dataset.recur===r)); }
 function setMDiff(d){ State.selectedDiff=Number(d); document.querySelectorAll('.diff-opt').forEach(o=>o.classList.toggle('selected',Number(o.dataset.diff)===State.selectedDiff)); }
+function setMCat(cat){
+  State.selectedCategory=cat;
+  document.querySelectorAll('.cat-pill').forEach(p=>p.classList.toggle('selected',p.dataset.cat===cat));
+}
 
 document.querySelectorAll('.color-swatch').forEach(s=>s.addEventListener('click',()=>setMColor(s.dataset.color)));
 document.querySelectorAll('.recur-pill').forEach(p=>p.addEventListener('click',()=>setMRecur(p.dataset.recur)));
 document.querySelectorAll('.diff-opt').forEach(o=>o.addEventListener('click',()=>setMDiff(o.dataset.diff)));
+document.querySelectorAll('.cat-pill').forEach(p=>p.addEventListener('click',()=>{
+  const cat=p.dataset.cat;
+  setMCat(cat);
+  const catColors={school:'ev-purple',self:'ev-green',deadline:'ev-amber',exam:'ev-red'};
+  if(catColors[cat]) setMColor(catColors[cat]);
+}));
 document.getElementById('modal-overlay').addEventListener('click',e=>{ if(e.target===document.getElementById('modal-overlay'))closeModal(); });
 
 function saveEvent() {
   const title=document.getElementById('ev-title').value.trim();
   if(!title){ document.getElementById('ev-title').style.borderColor='var(--accent-danger)'; document.getElementById('ev-title').focus(); return; }
   document.getElementById('ev-title').style.borderColor='';
+  const prev = State.editingEventId ? State.events.find(e=>e.id===State.editingEventId) : null;
   const ev={
     id: State.editingEventId||uid(),
     title,
@@ -1809,13 +1886,15 @@ function saveEvent() {
     start: document.getElementById('ev-start').value,
     end:   document.getElementById('ev-end').value,
     color: State.selectedColor,
+    category: State.selectedCategory,
     recur: State.selectedRecur,
+    interval: prev ? (prev.interval || 1) : 1,
+    until: prev ? (prev.until || '') : '',
+    location: prev ? (prev.location || '') : '',
     diff:  State.selectedDiff,
     note:  document.getElementById('ev-note').value,
-    pomodoro: document.getElementById('ev-pomodoro').checked,
-    focus:    document.getElementById('ev-focus').checked,
+    source: prev ? (prev.source || 'manual') : 'manual',
   };
-  // Validate start < end
   if(ev.start>=ev.end){ showToast('⚠️','Lỗi','Giờ bắt đầu phải trước giờ kết thúc.','warn'); return; }
   if(State.editingEventId) {
     State.events=State.events.map(e=>e.id===State.editingEventId?ev:e);
@@ -1833,126 +1912,91 @@ function deleteCurrentEvent() {
   showToast('🗑','Đã xóa','Sự kiện đã được xóa.','');
 }
 
+function startStudyFromModal() {
+  const ev = State.events.find((e) => e.id === State.editingEventId);
+  closeModal();
+  if (ev) SubjectsModule.startStudyByEvent(ev);
+}
+
 /* =====================================================
-   TASK LIST
+   TASK LIST (with Deadline Countdown & UNTIL Warnings)
    ===================================================== */
 function addTask() {
-  const inp=document.getElementById('task-input'), text=inp.value.trim();
-  if(!text)return;
-  State.tasks.push({id:uid(),text,done:false,diff:0});
-  inp.value=''; saveToStorage(); renderTasks();
+  const inp = document.getElementById('task-input');
+  const dueInp = document.getElementById('task-due-input');
+  const text = inp.value.trim();
+  if (!text) return;
+  const dueDate = dueInp ? dueInp.value : '';
+  State.tasks.push({ id: uid(), text, done: false, diff: 0, dueDate });
+  inp.value = '';
+  if (dueInp) dueInp.value = '';
+  saveToStorage();
+  renderTasks();
+}
+
+function getTaskDueBadge(task, todayStr) {
+  let html = '';
+  if (task.dueDate) {
+    const days = Math.ceil((new Date(task.dueDate + 'T00:00:00') - new Date(todayStr + 'T00:00:00')) / 86400000);
+    if (days < 0) html += `<span class="task-due-badge overdue">Quá hạn ${Math.abs(days)}d</span>`;
+    else if (days === 0) html += `<span class="task-due-badge today">Hôm nay!</span>`;
+    else html += `<span class="task-due-badge">Còn ${days} ngày</span>`;
+  }
+  // Check UNTIL warning if task mentions a subject in Tủ Môn Học
+  const lower = task.text.toLowerCase();
+  const matchedSubj = State.subjects.find(
+    (s) => s.until && (lower.includes(s.name.toLowerCase()) || (s.code && lower.includes(s.code.toLowerCase())))
+  );
+  if (matchedSubj) {
+    const uDays = Math.ceil((new Date(matchedSubj.until + 'T00:00:00') - new Date(todayStr + 'T00:00:00')) / 86400000);
+    if (uDays >= 0 && uDays <= 7) {
+      html += `<span class="task-due-badge overdue">⚠️ Tuần cuối môn</span>`;
+    }
+  }
+  return html;
 }
 
 function renderTasks() {
-  const list=document.getElementById('task-list'); list.innerHTML='';
-  const pending=State.tasks.filter(t=>!t.done);
-  const done=State.tasks.filter(t=>t.done);
-  [...pending,...done].forEach(task=>{
-    const item=document.createElement('div');
-    item.className='task-item'+(task.done?' done':'');
-    item.innerHTML=`
-      <div class="task-check${task.done?' checked':''}" onclick="toggleTask('${task.id}')"></div>
-      <div class="task-text">${escHtml(task.text)}</div>
-      <div class="task-difficulty">${[1,2,3,4,5].map(i=>`<span class="diff-star${i<=task.diff?' active':''}" onclick="setTaskDiff('${task.id}',${i})">★</span>`).join('')}</div>
+  const list = document.getElementById('task-list');
+  list.innerHTML = '';
+  const todayStr = fmtDate(State.now);
+
+  // Also show subject UNTIL final-week alerts at top of task list if any subject ends within 7 days
+  State.subjects.forEach((s) => {
+    if (!s.until) return;
+    const uDays = Math.ceil((new Date(s.until + 'T00:00:00') - new Date(todayStr + 'T00:00:00')) / 86400000);
+    if (uDays >= 0 && uDays <= 7) {
+      const alertEl = document.createElement('div');
+      alertEl.className = 'task-item';
+      alertEl.style.borderColor = 'rgba(248,113,113,0.35)';
+      alertEl.innerHTML = `<div class="task-text" style="font-size:0.7rem;color:var(--accent-danger)">⚠️ <strong>${escHtml(s.name)}</strong> sắp kết thúc (${s.until})</div>`;
+      list.appendChild(alertEl);
+    }
+  });
+
+  const pending = State.tasks.filter((t) => !t.done);
+  const done = State.tasks.filter((t) => t.done);
+  [...pending, ...done].forEach((task) => {
+    const item = document.createElement('div');
+    item.className = 'task-item' + (task.done ? ' done' : '');
+    const dueHtml = getTaskDueBadge(task, todayStr);
+    item.innerHTML = `
+      <div class="task-check${task.done ? ' checked' : ''}" onclick="toggleTask('${task.id}')"></div>
+      <div class="task-text">
+        <div>${escHtml(task.text)}</div>
+        ${dueHtml ? `<div class="task-meta">${dueHtml}</div>` : ''}
+      </div>
+      <div class="task-difficulty">${[1,2,3,4,5].map((i) => `<span class="diff-star${i <= task.diff ? ' active' : ''}" onclick="setTaskDiff('${task.id}',${i})">★</span>`).join('')}</div>
       <button class="task-delete" onclick="deleteTask('${task.id}')" title="Xóa">✕</button>
     `;
     list.appendChild(item);
   });
-  document.getElementById('task-badge').textContent=pending.length;
+  document.getElementById('task-badge').textContent = pending.length;
 }
 
-function escHtml(s){ const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
 function toggleTask(id){ const t=State.tasks.find(t=>t.id===id); if(t)t.done=!t.done; saveToStorage(); renderTasks(); }
 function deleteTask(id){ State.tasks=State.tasks.filter(t=>t.id!==id); saveToStorage(); renderTasks(); }
 function setTaskDiff(id,d){ const t=State.tasks.find(t=>t.id===id); if(t)t.diff=d; saveToStorage(); renderTasks(); }
-
-/* =====================================================
-   POMODORO
-   ===================================================== */
-const POMO_DUR  = {focus:25*60, short:5*60, long:15*60};
-const POMO_NAME = {focus:'🍅 Tập trung', short:'☕ Nghỉ ngắn', long:'🛏 Nghỉ dài'};
-
-function updatePomoUI() {
-  const p=State.pomodoro;
-  const mm=Math.floor(p.seconds/60), ss=p.seconds%60;
-  const ts=`${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}`;
-  document.getElementById('pomo-timer').textContent=ts;
-  document.getElementById('pomo-label').textContent=POMO_NAME[p.phase];
-  document.getElementById('pomo-bar').style.width=(p.seconds/p.totalSeconds*100)+'%';
-  document.getElementById('pomo-start-btn').textContent=p.running&&!p.paused?'⏸ Tạm dừng':'▶ Bắt đầu';
-  const sess=p.session%4;
-  document.getElementById('pomo-sessions').textContent=Array.from({length:4},(_,i)=>i<sess?'🍅':'⬜').join('');
-  if(State.focusModeActive){
-    document.getElementById('focus-pomo-time').textContent=ts;
-    const statusTxt = p.phase==='focus' ? 'Tập trung' : 'Nghỉ ngơi';
-    document.getElementById('focus-pomo-label').textContent=`${statusTxt} • Phiên ${p.session%4+1}/4`;
-    const fBtn = document.getElementById('focus-pause-btn');
-    if (fBtn) fBtn.textContent = p.running && !p.paused ? '⏸ Tạm dừng' : '▶ Bắt đầu';
-  }
-  document.getElementById('stat-focused').textContent=`${Math.floor(p.focusMinutesToday/60)}h ${p.focusMinutesToday%60}m`;
-  document.getElementById('stat-pomos').textContent=p.completedToday;
-}
-
-function startPomodoro() {
-  const p=State.pomodoro;
-  if(p.running&&!p.paused){ p.paused=true; clearInterval(p.interval); updatePomoUI(); return; }
-  if(p.paused){ p.paused=false; }
-  else { p.phase='focus'; p.seconds=POMO_DUR.focus; p.totalSeconds=POMO_DUR.focus; }
-  p.running=true;
-  p.interval=setInterval(()=>{
-    if(p.paused)return;
-    p.seconds--;
-    if(p.phase==='focus') p.focusMinutesToday=Math.floor((p.totalSeconds-p.seconds)/60)+(p.completedToday*25);
-    if(p.seconds<=0) nextPomoPhase();
-    updatePomoUI();
-  },1000);
-  updatePomoUI();
-}
-
-function nextPomoPhase() {
-  const p=State.pomodoro; clearInterval(p.interval);
-  if(p.phase==='focus'){
-    p.session++; p.completedToday++;
-    const isLong=p.session%4===0;
-    p.phase=isLong?'long':'short';
-    showToast('🍅','Pomodoro xong!',isLong?'Nghỉ dài 15 phút nào!':'Nghỉ ngắn 5 phút.','pomo');
-  } else {
-    p.phase='focus'; showToast('⏰','Hết giờ nghỉ','Bắt đầu tập trung lại!','pomo');
-  }
-  p.seconds=POMO_DUR[p.phase]; p.totalSeconds=POMO_DUR[p.phase]; startPomodoro();
-}
-
-function resetPomodoro() {
-  const p=State.pomodoro; clearInterval(p.interval);
-  p.running=false; p.paused=false; p.phase='focus';
-  p.seconds=POMO_DUR.focus; p.totalSeconds=POMO_DUR.focus; updatePomoUI();
-}
-function skipPomodoro(){ State.pomodoro.seconds=1; }
-
-/* =====================================================
-   FOCUS MODE
-   ===================================================== */
-function enterFocusMode() {
-  State.focusModeActive=true;
-  document.getElementById('app').classList.add('focus-hidden');
-  document.getElementById('focus-overlay').classList.add('active');
-  if (window.electronAPI && typeof window.electronAPI.setFullscreen === 'function') {
-    window.electronAPI.setFullscreen(true);
-  }
-  updatePomoUI();
-}
-function exitFocusMode(){
-  if (!State.focusModeActive) return;
-  State.focusModeActive=false;
-  document.getElementById('focus-overlay').classList.remove('active');
-  document.getElementById('app').classList.remove('focus-hidden');
-  if (window.electronAPI && typeof window.electronAPI.setFullscreen === 'function') {
-    window.electronAPI.setFullscreen(false);
-  }
-}
-function focusPauseResume(){
-  startPomodoro();
-}
 
 /* =====================================================
    UPCOMING & WORKLOAD
@@ -1976,7 +2020,7 @@ function updateUpcoming() {
     item.style.borderLeftColor=colorHex(ev.color);
     const dm=Math.round(ev.diff/60000);
     const tl=dm<0?'Đang diễn ra':dm<60?`${dm} phút nữa`:dm<1440?`${Math.floor(dm/60)}h ${dm%60}m nữa`:`Ngày mai ${ev.start}`;
-    const tags=[ev.pomodoro?'🍅 Pomodoro':'',ev.focus?'🔕 Focus':'',ev.recur!=='none'?'🔁 Lặp':''].filter(Boolean);
+    const tags=[ev.category==='school'?'🏫 Trường':ev.category==='self'?'📚 Tự học':ev.category==='deadline'?'⏳ Deadline':ev.category==='exam'?'📝 Thi cử':'',ev.location?`📍 ${ev.location}`:'',ev.recur&&ev.recur!=='none'?'🔁 Lặp':''].filter(Boolean);
     item.innerHTML=`<div class="ui-title">${escHtml(ev.title)}</div><div class="ui-time">${tl} • ${ev.start}–${ev.end}</div>${tags.length?`<div class="ui-tags">${tags.map(t=>`<span class="ui-tag">${t}</span>`).join('')}</div>`:''}`;
     item.addEventListener('click',()=>openModal(ev.id)); ul.appendChild(item);
   });
@@ -2031,43 +2075,44 @@ function updateWorkload() {
     ibs.innerHTML+=`<div class="insight-bar" style="height:${h}%;background:${col}" title="${DOW_SHORT[d.getDay()]}: tải ${load}"></div>`;
     ils.innerHTML+=`<div class="il-label">${DOW_SHORT[d.getDay()]}</div>`;
   }
+  const statCountEl = document.getElementById('stat-events-count');
+  if (statCountEl) statCountEl.textContent = evs.length;
 }
 
 /* =====================================================
-   FOCUS SESSIONS
+   TOAST & NATIVE ELECTRON NOTIFICATIONS
    ===================================================== */
-function renderFocusSessions() {
-  const list=document.getElementById('focus-session-list'); list.innerHTML='';
-  if(!State.focusSessions.length){
-    list.innerHTML='<div style="font-size:0.72rem;color:var(--text-muted);text-align:center">Chưa có phiên tập trung</div>'; return;
+function showToast(icon, title, desc, type, opts = {}) {
+  const c = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  t.className = `toast${type ? ' ' + type : ''}`;
+  const actionBtn = opts.actionUrl
+    ? `<button class="toast-action-btn">${escHtml(opts.actionLabel || 'Mở')}</button>`
+    : '';
+  t.innerHTML = `<div class="toast-icon">${icon}</div><div><div class="toast-title">${escHtml(title)}</div><div class="toast-desc">${escHtml(desc)}</div>${actionBtn}</div>`;
+  if (opts.actionUrl) {
+    t.querySelector('.toast-action-btn').addEventListener('click', () => {
+      if (typeof opts.onAction === 'function') opts.onAction();
+      else SubjectsModule.openLink(opts.actionUrl);
+    });
   }
-  State.focusSessions.slice(-5).reverse().forEach(fs=>{
-    const item=document.createElement('div'); item.className='focus-session-item';
-    item.innerHTML=`<span class="fsi-name">${escHtml(fs.name)}</span><span class="fsi-time">${fs.duration}m</span>`;
-    list.appendChild(item);
-  });
-}
-
-function startFocusBlock() {
-  const name=prompt('Tên phiên tập trung:','Học tập');
-  if(!name||!name.trim())return;
-  State.focusSessions.push({id:uid(),name:name.trim(),duration:25,date:fmtDate(State.now)});
-  saveToStorage(); renderFocusSessions(); enterFocusMode(name.trim());
-}
-
-/* =====================================================
-   TOAST NOTIFICATIONS
-   ===================================================== */
-function showToast(icon, title, desc, type) {
-  const c=document.getElementById('toast-container');
-  const t=document.createElement('div');
-  t.className=`toast${type?' '+type:''}`;
-  t.innerHTML=`<div class="toast-icon">${icon}</div><div><div class="toast-title">${title}</div><div class="toast-desc">${desc}</div></div>`;
   c.appendChild(t);
-  if('Notification' in window && Notification.permission==='granted'){
-    new Notification("gkiet's space",{body:desc?`${title} — ${desc}`:title,icon:'./icon.ico'});
+
+  if (opts.notify) {
+    const notifTitle = "gkiet's space";
+    const notifBody = desc ? `${title} — ${desc}` : title;
+    if (window.electronAPI && typeof window.electronAPI.showNotification === 'function') {
+      window.electronAPI.showNotification({
+        title: notifTitle,
+        body: notifBody,
+        actionUrl: opts.actionUrl || '',
+      });
+    } else if ('Notification' in window && Notification.permission === 'granted') {
+      new Notification(notifTitle, { body: notifBody, icon: './icon.ico' });
+    }
   }
-  setTimeout(()=>{ t.classList.add('removing'); setTimeout(()=>t.remove(),300); },4000);
+
+  setTimeout(() => { t.classList.add('removing'); setTimeout(() => t.remove(), 300); }, 5000);
 }
 
 if('Notification' in window && Notification.permission==='default'){
@@ -2112,9 +2157,8 @@ document.addEventListener('keydown',e=>{
   if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA') return;
   const k=e.key;
   if(k==='n'||k==='N') openModal();
-  if(k==='Escape'){ closeModal(); exitFocusMode(); }
+  if(k==='Escape'){ closeModal(); document.getElementById('suggest-modal-overlay').classList.remove('open'); }
   if(k===' '){ e.preventDefault(); sendSpotifyMedia('playpause'); }
-  if(k==='p'||k==='P') startPomodoro();
   if(k==='w') setView('week');
   if(k==='d') setView('day');
   if(k==='m') setView('month');
@@ -2141,14 +2185,15 @@ function init() {
   renderCalendar();
   renderMiniCal();
   renderTasks();
-  renderFocusSessions();
+  SubjectsModule.render();
   updateWorkload();
   updateUpcoming();
-  updatePomoUI();
   handleResponsive();
   setInterval(updateClock,1000);
+  setInterval(checkTriggers,10000);
   setInterval(updateUpcoming,60000);
   updateClock();
+  checkTriggers();
   // Welcome toast
   setTimeout(()=>{
     showToast('✨',"Chào mừng đến gkiet's space!",'Nhấn N để thêm sự kiện • Space để phát/dừng Spotify','success');
