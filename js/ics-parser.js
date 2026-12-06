@@ -237,68 +237,177 @@ const IcsParser = {
     reader.readAsText(file, 'UTF-8');
   },
 
-  suggestStudySlots() {
-    const ws = getWeekMon(State.viewDate);
-    const suggestions = [];
-    const MIN_START = 8 * 60;  // 08:00
-    const MAX_END = 21 * 60;   // 21:00
-    const SLOT_LEN = 90;       // 1h30m self-study slot
+  getPrioritizedSubjects(todayStr) {
+    const todayMs = new Date(todayStr + 'T00:00:00').getTime();
+    const daysBetween = (dateStr) => Math.ceil((new Date(dateStr + 'T00:00:00').getTime() - todayMs) / 86400000);
 
-    const subjNames = State.subjects.map((s) => s.name);
-    let subjIdx = 0;
+    const scored = State.subjects.map((subj) => {
+      let score = 0;
+      let reason = '';
+      const nameLow = subj.name.toLowerCase();
+      const codeLow = (subj.code || '').toLowerCase();
 
-    for (let i = 0; i < 7; i++) {
-      const d = new Date(ws);
-      d.setDate(ws.getDate() + i);
-      const dateStr = fmtDate(d);
-      if (dateStr < fmtDate(State.now)) continue;
-
-      const dayEvs = getEventsForDate(dateStr)
-        .map((e) => {
-          const [sh, sm] = e.start.split(':').map(Number);
-          const [eh, em] = e.end.split(':').map(Number);
-          return { s: sh * 60 + sm, e: eh * 60 + em };
-        })
-        .sort((a, b) => a.s - b.s);
-
-      // Merge overlapping intervals
-      const busy = [];
-      dayEvs.forEach((iv) => {
-        if (!busy.length || iv.s > busy[busy.length - 1].e) {
-          busy.push({ ...iv });
-        } else {
-          busy[busy.length - 1].e = Math.max(busy[busy.length - 1].e, iv.e);
+      // 1. Check pending tasks with dueDate mentioning this subject
+      State.tasks.forEach((t) => {
+        if (t.done || !t.dueDate) return;
+        const txt = t.text.toLowerCase();
+        if (txt.includes(nameLow) || (codeLow && txt.includes(codeLow))) {
+          const d = daysBetween(t.dueDate);
+          const pts = d <= 0 ? 120 : d <= 3 ? 100 - d * 5 : d <= 7 ? 70 - d * 3 : 25;
+          if (pts > score) {
+            score = pts;
+            reason = d <= 0 ? 'Deadline hôm nay/quá hạn' : `Deadline còn ${d} ngày`;
+          }
         }
       });
 
-      // Find gaps >= SLOT_LEN
-      let cursor = MIN_START;
-      const daySlots = [];
-      for (const b of busy) {
-        if (b.s - cursor >= SLOT_LEN) {
-          daySlots.push({ s: cursor, e: cursor + SLOT_LEN });
+      // 2. Check upcoming deadline/exam events on calendar
+      State.events.forEach((ev) => {
+        if (ev.category !== 'deadline' && ev.category !== 'exam') return;
+        if (!ev.date || ev.date < todayStr) return;
+        const evTxt = `${ev.title} ${ev.subjectName || ''} ${ev.subjectCode || ''}`.toLowerCase();
+        if (evTxt.includes(nameLow) || (codeLow && evTxt.includes(codeLow))) {
+          const d = daysBetween(ev.date);
+          const pts = d <= 3 ? 95 - d * 5 : d <= 7 ? 65 - d * 3 : 20;
+          if (pts > score) {
+            score = pts;
+            reason = ev.category === 'exam' ? `Thi sau ${d} ngày` : `Deadline sau ${d} ngày`;
+          }
         }
-        cursor = Math.max(cursor, b.e + 15); // 15m buffer after class
-      }
-      if (MAX_END - cursor >= SLOT_LEN) {
-        daySlots.push({ s: cursor, e: cursor + SLOT_LEN });
+      });
+
+      // 3. Check subject UNTIL (final weeks)
+      if (subj.until) {
+        const d = daysBetween(subj.until);
+        if (d >= 0 && d <= 14) {
+          const pts = 55 - d * 2;
+          if (pts > score) {
+            score = pts;
+            reason = `Sắp kết thúc (${subj.until})`;
+          }
+        }
       }
 
-      if (daySlots.length > 0) {
-        // Pick the best slot (prefer afternoon/evening 14:00-20:00 if available)
-        const preferred = daySlots.find((sl) => sl.s >= 14 * 60 && sl.s <= 19 * 60) || daySlots[0];
-        const subj = subjNames.length ? subjNames[subjIdx % subjNames.length] : 'Môn học';
-        subjIdx++;
-        suggestions.push({
-          date: dateStr,
-          dayLabel: `${DOW_VI[d.getDay()]} (${d.getDate()}/${d.getMonth() + 1})`,
-          start: `${String(Math.floor(preferred.s / 60)).padStart(2, '0')}:${String(preferred.s % 60).padStart(2, '0')}`,
-          end: `${String(Math.floor(preferred.e / 60)).padStart(2, '0')}:${String(preferred.e % 60).padStart(2, '0')}`,
-          title: `📚 Tự học: ${subj}`,
-          subjectName: subj,
+      return { name: subj.name, score, reason };
+    });
+
+    scored.sort((a, b) => b.score - a.score);
+    return scored;
+  },
+
+  getSuggestConfig() {
+    let slotLen = 90;
+    let maxEndHour = 21;
+    try {
+      slotLen = Number(localStorage.getItem('ls_suggest_len')) || 90;
+      maxEndHour = Number(localStorage.getItem('ls_suggest_max_end')) || 21;
+    } catch (e) {}
+    const lenEl = document.getElementById('suggest-len-select');
+    const endEl = document.getElementById('suggest-end-select');
+    if (lenEl) lenEl.value = String(slotLen);
+    if (endEl) endEl.value = String(maxEndHour);
+    return { slotLen, maxEnd: maxEndHour * 60 };
+  },
+
+  onSuggestConfigChange() {
+    const lenEl = document.getElementById('suggest-len-select');
+    const endEl = document.getElementById('suggest-end-select');
+    try {
+      if (lenEl) localStorage.setItem('ls_suggest_len', lenEl.value);
+      if (endEl) localStorage.setItem('ls_suggest_max_end', endEl.value);
+    } catch (e) {}
+    this.suggestStudySlots();
+  },
+
+  suggestStudySlots() {
+    const now = new Date();
+    const todayStr = fmtDate(now);
+    const nowMins = now.getHours() * 60 + now.getMinutes();
+    const roundedNow = Math.ceil((nowMins + 15) / 15) * 15;
+
+    const { slotLen: SLOT_LEN, maxEnd: MAX_END } = this.getSuggestConfig();
+    const ws = getWeekMon(State.viewDate);
+    const suggestions = [];
+    const MIN_START = 8 * 60;  // 08:00
+
+    const prioritizedSubjs = this.getPrioritizedSubjects(todayStr);
+    let subjIdx = 0;
+
+    // Scan from current week's Monday, or fallback to next 7 days from today if fewer than 3 slots
+    const scanDays = (startDate, count, allowHeavyDays = false) => {
+      for (let i = 0; i < count; i++) {
+        const d = new Date(startDate);
+        d.setDate(startDate.getDate() + i);
+        const dateStr = fmtDate(d);
+        if (dateStr < todayStr) continue;
+        if (suggestions.some((s) => s.date === dateStr)) continue;
+
+        const rawDayEvs = getEventsForDate(dateStr);
+        const heavyCount = rawDayEvs.filter((e) => (e.diff || 0) >= 4).length;
+        if (!allowHeavyDays && heavyCount >= 2) continue;
+
+        const dayEvs = rawDayEvs
+          .map((e) => {
+            const [sh, sm] = e.start.split(':').map(Number);
+            const [eh, em] = e.end.split(':').map(Number);
+            return { s: sh * 60 + sm, e: eh * 60 + em };
+          })
+          .sort((a, b) => a.s - b.s);
+
+        const busy = [];
+        dayEvs.forEach((iv) => {
+          if (!busy.length || iv.s > busy[busy.length - 1].e) {
+            busy.push({ ...iv });
+          } else {
+            busy[busy.length - 1].e = Math.max(busy[busy.length - 1].e, iv.e);
+          }
         });
+
+        let cursor = dateStr === todayStr ? Math.max(MIN_START, roundedNow) : MIN_START;
+        const daySlots = [];
+        const addGapCandidates = (gapStart, gapEnd) => {
+          if (gapEnd - gapStart < SLOT_LEN) return;
+          daySlots.push({ s: gapStart, e: gapStart + SLOT_LEN });
+          const aftStart = Math.max(gapStart, 14 * 60);
+          if (aftStart > gapStart && gapEnd - aftStart >= SLOT_LEN) {
+            daySlots.push({ s: aftStart, e: aftStart + SLOT_LEN });
+          }
+        };
+
+        for (const b of busy) {
+          if (b.e <= cursor) continue;
+          addGapCandidates(cursor, b.s);
+          cursor = Math.max(cursor, b.e + 15);
+        }
+        addGapCandidates(cursor, MAX_END);
+
+        if (daySlots.length > 0) {
+          const preferred = daySlots.find((sl) => sl.s >= 14 * 60 && sl.s <= 19 * 60) || daySlots[0];
+          const picked = prioritizedSubjs.length
+            ? prioritizedSubjs[subjIdx % prioritizedSubjs.length]
+            : { name: 'Môn học', reason: '' };
+          subjIdx++;
+          suggestions.push({
+            date: dateStr,
+            dayLabel: `${DOW_VI[d.getDay()]} (${d.getDate()}/${d.getMonth() + 1})${picked.reason ? ` • 🔥 ${picked.reason}` : ''}`,
+            start: `${String(Math.floor(preferred.s / 60)).padStart(2, '0')}:${String(preferred.s % 60).padStart(2, '0')}`,
+            end: `${String(Math.floor(preferred.e / 60)).padStart(2, '0')}:${String(preferred.e % 60).padStart(2, '0')}`,
+            title: `📚 Tự học: ${picked.name}`,
+            subjectName: picked.name,
+          });
+        }
+        if (suggestions.length >= 5) break;
       }
-      if (suggestions.length >= 5) break;
+    };
+
+    scanDays(ws, 7, false);
+    if (suggestions.length < 3) {
+      const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      scanDays(tomorrow, 7, false);
+    }
+    if (suggestions.length === 0) {
+      const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      scanDays(tomorrow, 7, true);
     }
 
     this.openSuggestModal(suggestions);
