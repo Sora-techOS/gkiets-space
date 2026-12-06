@@ -945,6 +945,24 @@ body.mini-mode #mini-widget {
       <span>✨ Gợi ý khung giờ tự học</span>
       <button class="modal-close" onclick="document.getElementById('suggest-modal-overlay').classList.remove('open')">✕</button>
     </div>
+    <div class="form-row-2" style="margin-bottom:12px">
+      <div>
+        <label class="form-label">Thời lượng mỗi buổi</label>
+        <select class="form-select" id="suggest-len-select" onchange="IcsParser.onSuggestConfigChange()">
+          <option value="60">60 phút</option>
+          <option value="90" selected>90 phút (Khuyên dùng)</option>
+          <option value="120">120 phút</option>
+        </select>
+      </div>
+      <div>
+        <label class="form-label">Giới hạn học đến</label>
+        <select class="form-select" id="suggest-end-select" onchange="IcsParser.onSuggestConfigChange()">
+          <option value="21" selected>21:00 (Tối vừa)</option>
+          <option value="22">22:00 (Học tối)</option>
+          <option value="23">23:00 (Cày khuya)</option>
+        </select>
+      </div>
+    </div>
     <div id="suggest-list"></div>
     <div class="modal-footer">
       <button class="btn-cancel" onclick="document.getElementById('suggest-modal-overlay').classList.remove('open')">Đóng</button>
